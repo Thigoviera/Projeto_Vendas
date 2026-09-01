@@ -1,0 +1,26 @@
+[
+  {
+    "produto": "Fone Bluetooth Exemplo",
+    "preco_atual": 149.90,
+    "preco_anterior": 249.90,
+    "avaliacao": 4.8,
+    "quantidade_avaliacoes": 1250,
+    "comissao": 8
+  },
+  {
+    "produto": "Teclado Mecânico Exemplo",
+    "preco_atual": 219.90,
+    "preco_anterior": 299.90,
+    "avaliacao": 4.6,
+    "quantidade_avaliacoes": 640,
+    "comissao": 5
+  },
+  {
+    "produto": "Luminária de Mesa Exemplo",
+    "preco_atual": 79.90,
+    "preco_anterior": 99.90,
+    "avaliacao": 4.2,
+    "quantidade_avaliacoes": 85,
+    "comissao": 2
+  }
+]

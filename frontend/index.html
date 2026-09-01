@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ofertas Inteligentes | Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">OF</span><span>Ofertas<br />Inteligentes</span></div>
+      <nav>
+        <a class="active" href="#dashboard">▦ <span>Dashboard</span></a>
+        <a href="#ofertas">⌁ <span>Ofertas</span></a>
+        <a class="disabled" href="#" aria-disabled="true">◌ <span>Integrações <small>em breve</small></span></a>
+        <a class="disabled" href="#" aria-disabled="true">◒ <span>Relatórios <small>em breve</small></span></a>
+      </nav>
+      <div class="sidebar-footer">Versão inicial<br /><strong>Dados locais</strong></div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">ANALISADOR DE OFERTAS</p>
+          <h1>Bom dia, Thiago.</h1>
+          <p class="subtitle">Veja quais oportunidades merecem sua atenção hoje.</p>
+        </div>
+        <button id="refresh-button" class="secondary-button">↻ Atualizar dados</button>
+      </header>
+
+      <section class="metrics" aria-label="Resumo das ofertas">
+        <article class="metric-card"><span>Ofertas analisadas</span><strong id="total-offers">—</strong><small>na sua lista atual</small></article>
+        <article class="metric-card success"><span>Prontas para publicar</span><strong id="publish-offers">—</strong><small>pontuação a partir de 75</small></article>
+        <article class="metric-card"><span>Em análise</span><strong id="review-offers">—</strong><small>vale revisar antes de postar</small></article>
+        <article class="metric-card"><span>Melhor desconto</span><strong id="best-discount">—</strong><small>entre as ofertas cadastradas</small></article>
+      </section>
+
+      <section class="import-section" aria-labelledby="import-title">
+        <div class="import-copy"><p class="eyebrow">IMPORTAÇÃO MANUAL</p><h2 id="import-title">Cole links de produtos</h2><p>Um link por linha. O sistema consulta título, preço e avaliações pela API oficial do Mercado Livre. Você informa a comissão antes de salvar.</p></div>
+        <form id="import-form">
+          <textarea id="links-input" placeholder="https://www.mercadolivre.com.br/MLB-...\nhttps://meli.la/..." aria-label="Links dos produtos"></textarea>
+          <div class="form-footer"><small>Até 20 links por vez. Links de perfil não são produtos.</small><button class="primary-button" type="submit">Importar produtos</button></div>
+        </form>
+        <div id="import-result" class="import-result" aria-live="polite"></div>
+      </section>
+
+      <section id="ofertas" class="offers-section">
+        <div class="section-heading">
+          <div><h2>Ranking de ofertas</h2><p>Produtos ordenados pela pontuação calculada.</p></div>
+          <div class="filters" aria-label="Filtros">
+            <button class="filter active" data-filter="TODAS">Todas</button>
+            <button class="filter" data-filter="PUBLICAR">Publicar</button>
+            <button class="filter" data-filter="ANALISAR">Analisar</button>
+            <button class="filter" data-filter="NÃO PUBLICAR">Não publicar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Produto</th><th>Preço</th><th>Desconto</th><th>Avaliação</th><th>Comissão</th><th>Pontos</th><th>Status</th></tr></thead>
+            <tbody id="offers-table"><tr><td colspan="7" class="loading">Carregando ofertas…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="next-step">
+        <div><p class="eyebrow">PRÓXIMO PASSO</p><h2>Adicione seu primeiro produto real</h2><p>Por enquanto, edite a lista manual em <code>data/produtos.json</code>. Na próxima fase, criaremos uma tela para cadastrar produtos aqui no painel.</p></div>
+        <span class="step-number">01</span>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
