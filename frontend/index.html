@@ -3,70 +3,243 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ofertas Inteligentes | Dashboard</title>
+    <title>Ofertas Inteligentes | Painel SaaS</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">OF</span><span>Ofertas<br />Inteligentes</span></div>
+      <div class="brand">
+        <span class="brand-mark">OF</span>
+        <span>Ofertas<br />Inteligentes</span>
+      </div>
       <nav>
         <a class="active" href="#dashboard">▦ <span>Dashboard</span></a>
-        <a href="#ofertas">⌁ <span>Ofertas</span></a>
+        <a href="#ofertas">⌁ <span>Ranking</span></a>
         <a class="disabled" href="#" aria-disabled="true">◌ <span>Integrações <small>em breve</small></span></a>
         <a class="disabled" href="#" aria-disabled="true">◒ <span>Relatórios <small>em breve</small></span></a>
       </nav>
-      <div class="sidebar-footer">Versão inicial<br /><strong>Dados locais</strong></div>
+      
+      <div class="user-profile">
+        <div class="user-info">
+          <div class="user-avatar" id="user-avatar">U</div>
+          <div class="user-details">
+            <p class="user-name" id="user-name">Carregando…</p>
+            <p class="user-email" id="user-email">...</p>
+          </div>
+        </div>
+        <button id="logout-button" class="btn-logout">⎋ Sair da conta</button>
+      </div>
     </aside>
 
     <main>
       <header>
         <div>
-          <p class="eyebrow">ANALISADOR DE OFERTAS</p>
-          <h1>Bom dia, Thiago.</h1>
-          <p class="subtitle">Veja quais oportunidades merecem sua atenção hoje.</p>
+          <p class="eyebrow">CENTRAL DE OFERTAS · SAAS</p>
+          <h1 id="greeting-title">Olá, Afiliado.</h1>
+          <p class="subtitle">Acompanhe seu ranking e descubra as melhores oportunidades para publicar hoje.</p>
         </div>
-        <button id="refresh-button" class="secondary-button">↻ Atualizar dados</button>
+        <div class="header-actions">
+          <button id="btn-open-create-modal" class="primary-button">+ Nova Oferta</button>
+          <button id="refresh-button" class="secondary-button">↻ Atualizar</button>
+        </div>
       </header>
 
+      <!-- Métricas -->
       <section class="metrics" aria-label="Resumo das ofertas">
-        <article class="metric-card"><span>Ofertas analisadas</span><strong id="total-offers">—</strong><small>na sua lista atual</small></article>
-        <article class="metric-card success"><span>Prontas para publicar</span><strong id="publish-offers">—</strong><small>pontuação a partir de 75</small></article>
-        <article class="metric-card"><span>Em análise</span><strong id="review-offers">—</strong><small>vale revisar antes de postar</small></article>
-        <article class="metric-card"><span>Melhor desconto</span><strong id="best-discount">—</strong><small>entre as ofertas cadastradas</small></article>
+        <article class="metric-card">
+          <span>Ofertas analisadas</span>
+          <strong id="total-offers">—</strong>
+          <small>na sua carteira</small>
+        </article>
+        <article class="metric-card success">
+          <span>Prontas para publicar</span>
+          <strong id="publish-offers">—</strong>
+          <small>pontuação a partir de 75</small>
+        </article>
+        <article class="metric-card">
+          <span>Em análise</span>
+          <strong id="review-offers">—</strong>
+          <small>vale revisar antes de postar</small>
+        </article>
+        <article class="metric-card">
+          <span>Melhor desconto</span>
+          <strong id="best-discount">—</strong>
+          <small>entre suas ofertas</small>
+        </article>
       </section>
 
+      <!-- Importação do Mercado Livre -->
       <section class="import-section" aria-labelledby="import-title">
-        <div class="import-copy"><p class="eyebrow">IMPORTAÇÃO MANUAL</p><h2 id="import-title">Cole links de produtos</h2><p>Um link por linha. O sistema consulta título, preço e avaliações pela API oficial do Mercado Livre. Você informa a comissão antes de salvar.</p></div>
+        <div class="import-copy">
+          <p class="eyebrow">IMPORTAÇÃO AUTOMATIZADA</p>
+          <h2 id="import-title">Importar links do Mercado Livre</h2>
+          <p>Cole os links diretos ou meli.la (um por linha). O sistema busca dados oficiais públicos na API e calcula o potencial da oferta.</p>
+        </div>
         <form id="import-form">
           <textarea id="links-input" placeholder="https://www.mercadolivre.com.br/MLB-...\nhttps://meli.la/..." aria-label="Links dos produtos"></textarea>
-          <div class="form-footer"><small>Até 20 links por vez. Links de perfil não são produtos.</small><button class="primary-button" type="submit">Importar produtos</button></div>
+          <div class="form-footer">
+            <small>Até 20 links por consulta. Defina a comissão antes de salvar no seu ranking.</small>
+            <button class="primary-button" type="submit">Consultar links</button>
+          </div>
         </form>
         <div id="import-result" class="import-result" aria-live="polite"></div>
       </section>
 
+      <!-- Tabela de Ofertas / Ranking -->
       <section id="ofertas" class="offers-section">
         <div class="section-heading">
-          <div><h2>Ranking de ofertas</h2><p>Produtos ordenados pela pontuação calculada.</p></div>
-          <div class="filters" aria-label="Filtros">
-            <button class="filter active" data-filter="TODAS">Todas</button>
-            <button class="filter" data-filter="PUBLICAR">Publicar</button>
-            <button class="filter" data-filter="ANALISAR">Analisar</button>
-            <button class="filter" data-filter="NÃO PUBLICAR">Não publicar</button>
+          <div class="heading-left">
+            <h2>Ranking de Ofertas</h2>
+            <p>Seus produtos cadastrados, ordenados por atratividade calculada.</p>
+          </div>
+          <div class="heading-controls">
+            <input type="search" id="search-input" class="search-input" placeholder="Buscar produto por nome..." aria-label="Pesquisar produto" />
+            <div class="filters" aria-label="Filtros por status">
+              <button class="filter active" data-filter="TODAS">Todas</button>
+              <button class="filter" data-filter="PUBLICAR">Publicar</button>
+              <button class="filter" data-filter="ANALISAR">Analisar</button>
+              <button class="filter" data-filter="NÃO PUBLICAR">Não publicar</button>
+            </div>
           </div>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Produto</th><th>Preço</th><th>Desconto</th><th>Avaliação</th><th>Comissão</th><th>Pontos</th><th>Status</th></tr></thead>
-            <tbody id="offers-table"><tr><td colspan="7" class="loading">Carregando ofertas…</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Preço</th>
+                <th>Desconto</th>
+                <th>Avaliação</th>
+                <th>Comissão</th>
+                <th>Pontos</th>
+                <th>Status</th>
+                <th style="text-align: right;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="offers-table">
+              <tr><td colspan="8" class="loading">Carregando suas ofertas…</td></tr>
+            </tbody>
           </table>
         </div>
       </section>
-
-      <section class="next-step">
-        <div><p class="eyebrow">PRÓXIMO PASSO</p><h2>Adicione seu primeiro produto real</h2><p>Por enquanto, edite a lista manual em <code>data/produtos.json</code>. Na próxima fase, criaremos uma tela para cadastrar produtos aqui no painel.</p></div>
-        <span class="step-number">01</span>
-      </section>
     </main>
+
+    <!-- Modal: Cadastrar Nova Oferta Manual -->
+    <div id="modal-create" class="modal-overlay" aria-hidden="true">
+      <div class="modal" role="dialog" aria-labelledby="modal-create-title">
+        <div class="modal-header">
+          <h3 id="modal-create-title">Cadastrar Oferta Manual</h3>
+          <button class="modal-close" id="btn-close-create-modal" aria-label="Fechar">✕</button>
+        </div>
+        <form id="form-create-offer">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="create-produto">Nome do Produto *</label>
+              <input type="text" id="create-produto" required placeholder="Ex: Headset Gamer Sem Fio" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="create-preco-atual">Preço Atual (R$) *</label>
+                <input type="number" step="0.01" min="0.01" id="create-preco-atual" required placeholder="149.90" />
+              </div>
+              <div class="form-group">
+                <label for="create-preco-anterior">Preço Original / De (R$) *</label>
+                <input type="number" step="0.01" min="0.01" id="create-preco-anterior" required placeholder="249.90" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="create-avaliacao">Avaliação Média (0 a 5)</label>
+                <input type="number" step="0.1" min="0" max="5" id="create-avaliacao" value="4.5" />
+              </div>
+              <div class="form-group">
+                <label for="create-avaliacoes-qtd">Qtd. Avaliações</label>
+                <input type="number" min="0" id="create-avaliacoes-qtd" value="100" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="create-comissao">Sua Comissão (%)</label>
+                <input type="number" step="0.1" min="0" max="100" id="create-comissao" value="5" />
+              </div>
+              <div class="form-group">
+                <label for="create-fonte">Origem / Loja</label>
+                <input type="text" id="create-fonte" value="Manual" placeholder="Ex: Shopee, Amazon, Manual" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="create-link">Link de Afiliado (Opcional)</label>
+              <input type="url" id="create-link" placeholder="https://..." />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="secondary-button" id="btn-cancel-create">Cancelar</button>
+            <button type="submit" class="primary-button">Salvar e Analisar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Editar Oferta -->
+    <div id="modal-edit" class="modal-overlay" aria-hidden="true">
+      <div class="modal" role="dialog" aria-labelledby="modal-edit-title">
+        <div class="modal-header">
+          <h3 id="modal-edit-title">Editar Oferta</h3>
+          <button class="modal-close" id="btn-close-edit-modal" aria-label="Fechar">✕</button>
+        </div>
+        <form id="form-edit-offer">
+          <input type="hidden" id="edit-id" />
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="edit-produto">Nome do Produto *</label>
+              <input type="text" id="edit-produto" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="edit-preco-atual">Preço Atual (R$) *</label>
+                <input type="number" step="0.01" min="0.01" id="edit-preco-atual" required />
+              </div>
+              <div class="form-group">
+                <label for="edit-preco-anterior">Preço Original / De (R$) *</label>
+                <input type="number" step="0.01" min="0.01" id="edit-preco-anterior" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="edit-avaliacao">Avaliação (0 a 5)</label>
+                <input type="number" step="0.1" min="0" max="5" id="edit-avaliacao" />
+              </div>
+              <div class="form-group">
+                <label for="edit-avaliacoes-qtd">Qtd. Avaliações</label>
+                <input type="number" min="0" id="edit-avaliacoes-qtd" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="edit-comissao">Sua Comissão (%)</label>
+                <input type="number" step="0.1" min="0" max="100" id="edit-comissao" />
+              </div>
+              <div class="form-group">
+                <label for="edit-fonte">Origem</label>
+                <input type="text" id="edit-fonte" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="edit-link">Link de Afiliado</label>
+              <input type="url" id="edit-link" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="secondary-button" id="btn-cancel-edit">Cancelar</button>
+            <button type="submit" class="primary-button">Atualizar Oferta</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
     <script src="app.js"></script>
   </body>
 </html>

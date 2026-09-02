@@ -1,61 +1,70 @@
-# Central de Ofertas
+# Central de Ofertas (SaaS)
 
-Projeto em Python para analisar produtos, montar um ranking e, futuramente, conectar fontes oficiais, IA e um painel.
+Plataforma em Python e FastAPI para afiliados analisarem produtos, montarem um ranking inteligente de ofertas e gerenciarem suas recomendações com autenticação e isolamento multiusuário.
 
-## Começar
+---
 
-No terminal, dentro desta pasta, execute:
+## 🚀 Como Executar
+
+### 1. Criar e Ativar o Ambiente Virtual
+
+```powershell
+# Criação do ambiente virtual
+python -m venv .venv
+
+# Ativação no Windows (PowerShell)
+.\.venv\Scripts\Activate.ps1
+```
+
+### 2. Instalar Dependências
+
+```powershell
+pip install -r requirements.txt
+```
+
+### 3. Configurar Variáveis de Ambiente
+
+Copie o `.env.example` para `.env` (o banco SQLite padrão já vem configurado):
+
+```powershell
+cp .env.example .env
+```
+
+### 4. Iniciar a Aplicação Web (FastAPI + Dashboard)
 
 ```powershell
 python main.py
 ```
 
-O programa analisa os produtos de exemplo em `data/produtos.json` e mostra um ranking.
+- Acesse **`http://localhost:8000/login.html`** para criar uma conta ou fazer login.
+- O Dashboard autenticado estará disponível em **`http://localhost:8000`**.
+- Documentação interativa Swagger da API: **`http://localhost:8000/docs`**.
 
-## Dashboard visual
+> **Dica**: Para rodar o analisador tradicional direto no terminal (CLI):
+> ```powershell
+> python main.py --cli
+> ```
 
-Para abrir a primeira tela web do projeto:
+---
+
+## 🧪 Rodar os Testes Automatizados
 
 ```powershell
-python dashboard.py
+pytest -v
 ```
 
-Depois abra `http://localhost:8000` no navegador. O dashboard lê os mesmos produtos de `data/produtos.json` e mostra o ranking, os indicadores e filtros.
+---
 
-Na seção **Cole links de produtos**, insira um link direto de cada anúncio do Mercado Livre (um por linha). O projeto consulta a API oficial para trazer os dados públicos disponíveis e pede a comissão antes de incluir cada produto no ranking. Links de perfil ou links que não apontem para um produto específico serão recusados.
+## 📂 Estrutura do Projeto
 
-O plano completo para transformar o projeto em uma plataforma SaaS está em `PLANO_SAAS.md`.
-
-## Estrutura
-
-- `main.py` — ponto de entrada do programa.
-- `dashboard.py` — servidor local do dashboard.
-- `frontend/` — interface visual do dashboard.
-- `src/ofertas/` — regras de análise e, no futuro, integrações.
-- `data/` — produtos inseridos manualmente durante a primeira fase.
-- `tests/` — testes automatizados das regras.
-- `.env.example` — nomes das chaves futuras, sem nenhum segredo.
-
-## Próximas fases
-
-1. Cadastro manual e ranking (já iniciado).
-2. Banco de dados local (SQLite).
-3. APIs oficiais ou feeds autorizados de cada fonte.
-4. Análise com IA para texto e critérios de publicação.
-5. Painel para acompanhar as ofertas.
-6. Automação apenas nas integrações permitidas.
-
-## Segurança e acessos
-
-Não coloque senhas neste projeto. Quando chegar a hora, usaremos tokens/chaves de API criados nos painéis oficiais das plataformas, com permissões mínimas.
-
-### Configurar a Shopee (quando solicitado)
-
-Copie `.env.example` e renomeie a cópia para `.env`. Dentro de `.env`, preencha apenas:
-
-```text
-SHOPEE_APP_ID=seu_app_id
-SHOPEE_APP_SECRET=sua_senha_secreta
-```
-
-Não compartilhe nem publique esse arquivo.
+- `src/`
+  - `core/`: Configurações (`config.py`), segurança/JWT/bcrypt (`security.py`) e conexão de banco SQLAlchemy (`database.py`).
+  - `models/`: Modelos ORM SQLAlchemy (`User`, `Oferta`).
+  - `schemas/`: Validações Pydantic para requisições e respostas.
+  - `services/`: Regras de negócio, cálculo de pontuação, autenticação e gerenciamento de ofertas.
+  - `api/v1/`: Endpoints REST (`/auth` e `/ofertas`).
+  - `app.py`: Aplicação FastAPI e integração estática.
+- `frontend/`: Interface moderna e responsiva (Login, Registro, Dashboard, Modais e Ações).
+- `data/`: Banco de dados SQLite local (`ofertas.db`) e dados de exemplo (`produtos.json`).
+- `tests/`: Suíte de testes com `pytest` e banco SQLite em memória.
+- `PLANO_SAAS.md`: Roadmap completo das próximas fases (Shopee, IA, Cobrança e Alertas).

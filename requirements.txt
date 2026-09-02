@@ -1,2 +1,9 @@
-# A primeira versão usa apenas a biblioteca padrão do Python.
-# Dependências serão adicionadas quando cada integração oficial for aprovada.
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+sqlalchemy>=2.0.28
+pydantic>=2.6.0
+python-dotenv>=1.0.1
+pyjwt>=2.8.0
+bcrypt>=4.1.2
+httpx>=0.27.0
+pytest>=8.0.0

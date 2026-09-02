@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ofertas Inteligentes | Acesso</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="auth-page">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark">OF</span>
+        <div>
+          <h2 style="font-size: 18px; margin: 0; color: var(--ink);">Ofertas Inteligentes</h2>
+          <small style="color: var(--muted);">Central de análise para afiliados</small>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login">Entrar</button>
+        <button class="auth-tab" id="tab-register">Criar Conta</button>
+      </div>
+
+      <div id="auth-alert" class="auth-alert"></div>
+
+      <!-- Formulário de Login -->
+      <form id="form-login" class="auth-form">
+        <div class="form-group">
+          <label for="login-email">Seu e-mail</label>
+          <input type="email" id="login-email" required placeholder="exemplo@email.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Sua senha</label>
+          <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="primary-button" style="justify-content: center; padding: 12px; margin-top: 6px;">
+          Entrar no Dashboard
+        </button>
+      </form>
+
+      <!-- Formulário de Registro -->
+      <form id="form-register" class="auth-form" style="display: none;">
+        <div class="form-group">
+          <label for="register-nome">Seu nome ou apelido</label>
+          <input type="text" id="register-nome" required placeholder="Como quer ser chamado" />
+        </div>
+        <div class="form-group">
+          <label for="register-email">Seu e-mail</label>
+          <input type="email" id="register-email" required placeholder="exemplo@email.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="register-password">Crie uma senha (mínimo 6 dígitos)</label>
+          <input type="password" id="register-password" required minlength="6" placeholder="••••••••" autocomplete="new-password" />
+        </div>
+        <button type="submit" class="primary-button" style="justify-content: center; padding: 12px; margin-top: 6px;">
+          Criar conta gratuita
+        </button>
+      </form>
+    </div>
+
+    <script src="auth.js"></script>
+  </body>
+</html>
+
