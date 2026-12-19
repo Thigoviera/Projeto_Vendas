@@ -4,3 +4,4 @@ __pycache__/
 .env
 data/*.db
 data/*.sqlite3
+data/.secret_key

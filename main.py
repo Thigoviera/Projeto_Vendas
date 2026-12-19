@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 
-from src.ofertas.analisador import analisar_produtos, carregar_produtos
+from src.services.analisador import analisar_produtos, carregar_produtos
 
 
 def formatar_reais(valor: float) -> str:
@@ -26,8 +26,14 @@ def executar_cli() -> None:
 
 
 def main() -> None:
-    if len(sys.argv) > 1 and sys.argv[1] == "--cli":
+    argumento = sys.argv[1] if len(sys.argv) > 1 else ""
+    if argumento == "--cli":
         executar_cli()
+        return
+    if argumento in {"--robo", "--robo-uma-vez"}:
+        from src.services.robo import rodar
+
+        rodar(para_sempre=argumento == "--robo")
         return
 
     # Inicia o servidor web FastAPI por padrão

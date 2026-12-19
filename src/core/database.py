@@ -27,5 +27,5 @@ def init_db() -> None:
     """Cria todas as tabelas no banco de dados se não existirem."""
     import src.models.user  # noqa: F401
     import src.models.oferta  # noqa: F401
+    import src.models.robo  # noqa: F401
     Base.metadata.create_all(bind=engine)
-

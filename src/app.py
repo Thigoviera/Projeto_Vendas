@@ -28,8 +28,10 @@ app = FastAPI(
 # Configuração de CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    # Antes: qualquer site com credenciais. Agora só as origens configuradas em CORS_ORIGINS.
+    # O token viaja no cabeçalho Authorization, então cookies não são necessários.
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -40,4 +42,3 @@ app.include_router(api_router, prefix="/api/v1")
 # Servir arquivos estáticos do frontend
 if FRONTEND_DIR.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
-
