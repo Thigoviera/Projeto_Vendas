@@ -5,3 +5,5 @@ __pycache__/
 data/*.db
 data/*.sqlite3
 data/.secret_key
+data/meli_token.json
+diagnostico_log.txt
