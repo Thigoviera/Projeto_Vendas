@@ -177,3 +177,35 @@ def test_cors_nao_aceita_qualquer_origem(client):
     res = client.options("/api/v1/auth/login", headers={
         "Origin": "https://site-malicioso.com", "Access-Control-Request-Method": "POST"})
     assert res.headers.get("access-control-allow-origin") != "https://site-malicioso.com"
+
+
+# ---------- token do Mercado Livre ----------
+
+def test_meli_renova_token_expirado_e_guarda_o_novo(monkeypatch, tmp_path):
+    from src.services import meli_auth
+
+    monkeypatch.setattr(settings, "MELI_CLIENT_ID", "app")
+    monkeypatch.setattr(settings, "MELI_CLIENT_SECRET", "seg")
+    monkeypatch.setattr(meli_auth, "ARQUIVO_TOKEN", tmp_path / "t.json")
+    (tmp_path / "t.json").write_text('{"access_token":"velho","refresh_token":"R1","expira_em":0}')
+    enviado = {}
+
+    def falso(metodo, url, cabecalhos=None, corpo=None, timeout=15, corpo_bruto=None):
+        enviado["corpo"] = corpo_bruto.decode()
+        return {"access_token": "novo", "refresh_token": "R2", "expires_in": 21600}
+
+    monkeypatch.setattr(meli_auth.http, "requisitar_json", falso)
+    assert meli_auth.obter_access_token() == "novo"
+    assert "refresh_token=R1" in enviado["corpo"]
+    # o refresh token novo foi salvo e o access token válido é reaproveitado sem nova chamada
+    monkeypatch.setattr(meli_auth.http, "requisitar_json", lambda *a, **k: 1 / 0)
+    assert meli_auth.obter_access_token() == "novo"
+    assert '"R2"' in (tmp_path / "t.json").read_text()
+
+
+def test_meli_sem_oauth_usa_token_fixo_ou_nenhum(monkeypatch):
+    from src.services import meli_auth
+
+    monkeypatch.setattr(settings, "MELI_CLIENT_ID", None)
+    monkeypatch.setattr(settings, "MELI_ACCESS_TOKEN", None)
+    assert meli_auth.obter_access_token() is None

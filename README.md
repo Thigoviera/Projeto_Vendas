@@ -66,6 +66,10 @@ python main.py --robo-uma-vez   # um ciclo, bom para testar
 python main.py --robo           # fica rodando a cada ROBO_INTERVALO_MINUTOS
 ```
 
+**Testar as integrações sem publicar nada** (Windows): dê dois cliques em `testar_robo.bat`, ou rode `python scripts/diagnostico.py`.
+
+**Autorizar o Mercado Livre** (uma vez): crie um app em https://developers.mercadolivre.com.br/devcenter, preencha `MELI_CLIENT_ID`/`MELI_CLIENT_SECRET` no `.env` e rode `python scripts/meli_autorizar.py`. O token é renovado sozinho.
+
 Para frear sem mexer no código: `ROBO_MODO=simulacao` (registra o que enviaria, não envia).
 
 > ⚠️ O histórico de preço só protege depois de o robô ver o mesmo item 3 vezes. Nos primeiros ciclos, a única defesa contra desconto inflado é o limite de 80%.
