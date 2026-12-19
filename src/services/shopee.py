@@ -42,7 +42,35 @@ def assinar(app_id: str, segredo: str, timestamp: int, payload: str) -> str:
     return hashlib.sha256(f"{app_id}{timestamp}{payload}{segredo}".encode("utf-8")).hexdigest()
 
 
+TENTATIVAS = 3
+PAUSA_SEGUNDOS = 2.0
+_ultima_chamada = 0.0
+
+
 def _graphql(consulta: str, variaveis: dict) -> dict:
+    """Chama a API com pausa entre chamadas e novas tentativas.
+
+    A Shopee às vezes devolve "error [10000]: System Error" em chamadas seguidas;
+    esperar e tentar de novo pode resolver.
+    """
+    global _ultima_chamada
+    ultimo_erro: Exception | None = None
+    for tentativa in range(TENTATIVAS):
+        espera = PAUSA_SEGUNDOS * (tentativa + 1) - (time.time() - _ultima_chamada)
+        if espera > 0:
+            time.sleep(espera)
+        try:
+            return _graphql_uma_vez(consulta, variaveis)
+        except ValueError as erro:
+            ultimo_erro = erro
+            if "10000" not in str(erro) and "falhou" not in str(erro):
+                raise
+        finally:
+            _ultima_chamada = time.time()
+    raise ultimo_erro
+
+
+def _graphql_uma_vez(consulta: str, variaveis: dict) -> dict:
     if not configurada():
         raise ValueError("Shopee não configurada: preencha SHOPEE_APP_ID e SHOPEE_APP_SECRET no .env.")
     payload = json.dumps({"query": consulta, "variables": variaveis}, separators=(",", ":"))
