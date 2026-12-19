@@ -101,6 +101,11 @@ class Settings:
     ROBO_MAX_POSTS_POR_HORA: int = int(os.getenv("ROBO_MAX_POSTS_POR_HORA", "6"))
     ROBO_DIAS_SEM_REPETIR: int = int(os.getenv("ROBO_DIAS_SEM_REPETIR", "7"))
     ROBO_DESCONTO_MAXIMO_CONFIAVEL: float = float(os.getenv("ROBO_DESCONTO_MAXIMO_CONFIAVEL", "80"))
+    # Ritmo de publicação: no máximo N posts por dia, espalhados entre HORA_INICIO e HORA_FIM.
+    ROBO_MAX_POSTS_POR_DIA: int = int(os.getenv("ROBO_MAX_POSTS_POR_DIA", "15"))
+    ROBO_HORA_INICIO: int = int(os.getenv("ROBO_HORA_INICIO", "8"))
+    ROBO_HORA_FIM: int = int(os.getenv("ROBO_HORA_FIM", "22"))
+    ROBO_FUSO: str = os.getenv("ROBO_FUSO", "America/Sao_Paulo")
 
     # ----- Telegram -----
     TELEGRAM_BOT_TOKEN: str | None = os.getenv("TELEGRAM_BOT_TOKEN") or None

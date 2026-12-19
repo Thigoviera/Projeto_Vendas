@@ -5,9 +5,11 @@ Rodar para sempre:  python main.py --robo
 """
 
 import logging
+import math
 import time
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy.orm import Session
 
@@ -74,14 +76,46 @@ def _salvar_no_painel(db: Session, usuario_id: int, oferta: dict) -> Oferta:
     return create_oferta(db, usuario_id, OfertaCreate(**dados))
 
 
-def _posts_na_ultima_hora(db: Session, agora: datetime) -> int:
-    desde = _naive(agora - timedelta(hours=1))
+def _posts_desde(db: Session, desde: datetime) -> int:
     return (
         db.query(Publicacao.item_id)
-        .filter(Publicacao.criado_em >= desde, Publicacao.status.in_(filtro.status_que_contam()))
+        .filter(Publicacao.criado_em >= _naive(desde), Publicacao.status.in_(filtro.status_que_contam()))
         .distinct()
         .count()
     )
+
+
+def _fuso():
+    try:
+        return ZoneInfo(settings.ROBO_FUSO)
+    except ZoneInfoNotFoundError:  # Windows sem o pacote tzdata
+        return timezone(timedelta(hours=-3))
+
+
+def vagas_agora(db: Session, agora: datetime) -> tuple[int, str]:
+    """Quantos posts ainda cabem neste ciclo e qual limite está segurando.
+
+    Os posts do dia são espalhados de forma uniforme entre ROBO_HORA_INICIO e ROBO_HORA_FIM:
+    na metade da janela, no máximo metade da cota diária pode ter saído.
+    """
+    local = agora.astimezone(_fuso())
+    inicio = local.replace(hour=settings.ROBO_HORA_INICIO, minute=0, second=0, microsecond=0)
+    fim = local.replace(hour=settings.ROBO_HORA_FIM, minute=0, second=0, microsecond=0)
+    if not (inicio <= local < fim):
+        return 0, "fora do horário"
+
+    meia_noite = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
+    hoje = _posts_desde(db, meia_noite)
+    janela = (fim - inicio).total_seconds()
+    decorrido = (local - inicio).total_seconds() + 30 * 60  # meia hora de folga por ciclo
+    meta_ate_agora = min(settings.ROBO_MAX_POSTS_POR_DIA,
+                         math.ceil(settings.ROBO_MAX_POSTS_POR_DIA * decorrido / janela))
+    vagas_dia = max(0, meta_ate_agora - hoje)
+
+    vagas_hora = max(0, settings.ROBO_MAX_POSTS_POR_HORA - _posts_desde(db, agora - timedelta(hours=1)))
+    if vagas_hora <= vagas_dia:
+        return vagas_hora, "limite por hora"
+    return vagas_dia, "limite do dia"
 
 
 def executar_ciclo(
@@ -124,10 +158,10 @@ def executar_ciclo(
     db.commit()
     relatorio["aprovadas"] = len(aprovadas)
 
-    vagas = max(0, settings.ROBO_MAX_POSTS_POR_HORA - _posts_na_ultima_hora(db, agora))
+    vagas, motivo_limite = vagas_agora(db, agora)
     aprovadas.sort(key=lambda o: (o["pontos"], o["desconto"]), reverse=True)
     if len(aprovadas) > vagas:
-        relatorio["rejeitadas"]["limite por hora"] = len(aprovadas) - vagas
+        relatorio["rejeitadas"][motivo_limite] = len(aprovadas) - vagas
 
     for oferta in aprovadas[:vagas]:
         registro = _salvar_no_painel(db, usuario.id, oferta)
