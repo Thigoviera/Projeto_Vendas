@@ -47,6 +47,9 @@ def config_robo(monkeypatch, db_session):
     monkeypatch.setattr(settings, "ROBO_MODO", "automatico")
     monkeypatch.setattr(settings, "ROBO_MAX_POSTS_POR_HORA", 6)
     monkeypatch.setattr(settings, "ROBO_PONTUACAO_MINIMA", 75)
+    monkeypatch.setattr(settings, "ROBO_MAX_POSTS_POR_DIA", 1000)
+    monkeypatch.setattr(settings, "ROBO_HORA_INICIO", 0)
+    monkeypatch.setattr(settings, "ROBO_HORA_FIM", 23)
     return db_session
 
 
@@ -150,6 +153,7 @@ def test_shopee_assinatura_e_conversao(monkeypatch):
             "offerLink": "https://s.shopee.com.br/x", "imageUrl": "https://img"}]}}}
 
     monkeypatch.setattr(shopee.http, "requisitar_json", falso)
+    monkeypatch.setattr(shopee, "PAUSA_SEGUNDOS", 0)
     [o] = shopee.buscar_ofertas("air fryer")
     assert capturado["auth"].startswith("SHA256 Credential=123, Timestamp=")
     assert o["preco_anterior"] == 100.0 and o["comissao"] == 7.0 and o["item_id"] == "SHP9"
@@ -209,3 +213,52 @@ def test_meli_sem_oauth_usa_token_fixo_ou_nenhum(monkeypatch):
     monkeypatch.setattr(settings, "MELI_CLIENT_ID", None)
     monkeypatch.setattr(settings, "MELI_ACCESS_TOKEN", None)
     assert meli_auth.obter_access_token() is None
+
+
+def test_shopee_tenta_de_novo_no_system_error(monkeypatch):
+    monkeypatch.setattr(settings, "SHOPEE_APP_ID", "123")
+    monkeypatch.setattr(settings, "SHOPEE_APP_SECRET", "seg")
+    monkeypatch.setattr(shopee, "PAUSA_SEGUNDOS", 0)
+    respostas = [
+        {"errors": [{"message": "error [10000]: System Error"}]},
+        {"data": {"productOfferV2": {"nodes": []}}},
+    ]
+    monkeypatch.setattr(shopee.http, "requisitar_json", lambda *a, **k: respostas.pop(0))
+    assert shopee.buscar_ofertas("panela") == []
+    assert respostas == []
+
+
+# ---------- ritmo de publicação ----------
+
+def test_nao_publica_fora_do_horario(config_robo, monkeypatch):
+    monkeypatch.setattr(settings, "ROBO_HORA_INICIO", 8)
+    monkeypatch.setattr(settings, "ROBO_HORA_FIM", 22)
+    madrugada = datetime(2026, 12, 19, 6, 0, tzinfo=timezone.utc)  # 03:00 em São Paulo
+    canal = CanalFalso()
+    rel = robo.executar_ciclo(config_robo, {"mercadolivre": lambda p, l: [oferta()]}, [canal], madrugada)
+    assert rel["publicadas"] == 0 and rel["rejeitadas"]["fora do horário"] == 1
+
+
+def test_espalha_cota_diaria_ao_longo_do_dia(config_robo, monkeypatch):
+    monkeypatch.setattr(settings, "ROBO_HORA_INICIO", 8)
+    monkeypatch.setattr(settings, "ROBO_HORA_FIM", 22)
+    monkeypatch.setattr(settings, "ROBO_MAX_POSTS_POR_DIA", 14)
+    monkeypatch.setattr(settings, "ROBO_MAX_POSTS_POR_HORA", 6)
+    canal = CanalFalso()
+    busca = lambda p, l: [oferta(f"MLB{i}") for i in range(10)]
+    # 08:00 em São Paulo: só meia hora da janela liberada -> 1 post
+    cedo = datetime(2026, 12, 19, 11, 0, tzinfo=timezone.utc)
+    rel = robo.executar_ciclo(config_robo, {"mercadolivre": busca}, [canal], cedo)
+    assert rel["publicadas"] == 1 and rel["rejeitadas"]["limite do dia"] == 9
+
+
+def test_cota_diaria_nunca_passa_do_maximo(config_robo, monkeypatch):
+    monkeypatch.setattr(settings, "ROBO_HORA_INICIO", 0)
+    monkeypatch.setattr(settings, "ROBO_HORA_FIM", 23)
+    monkeypatch.setattr(settings, "ROBO_MAX_POSTS_POR_DIA", 3)
+    monkeypatch.setattr(settings, "ROBO_MAX_POSTS_POR_HORA", 100)
+    canal = CanalFalso()
+    noite = datetime(2026, 12, 20, 1, 0, tzinfo=timezone.utc)  # 22:00 em São Paulo
+    busca = lambda p, l: [oferta(f"MLB{i}") for i in range(10)]
+    robo.executar_ciclo(config_robo, {"mercadolivre": busca}, [canal], noite)
+    assert len(canal.enviadas) == 3
