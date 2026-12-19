@@ -4,7 +4,11 @@
 
 Em cada etapa vamos construir uma parte pequena que funciona, testar, entender o que foi feito e só então avançar. Integrações com lojas serão sempre por APIs, feeds ou links oficiais autorizados — sem login automatizado ou coleta não permitida.
 
-## Etapa 1 — Produto local (agora)
+## Situação em dez/2026
+
+Etapas 1 e 2 feitas (com SQLite; PostgreSQL suportado via `DATABASE_URL`). Da etapa 3 em diante: robô com Mercado Livre e Shopee. **Decisão revista:** a publicação passou a ser 100% automática (sem fila de aprovação humana), protegida por filtro de preço suspeito, histórico de preço, limite por hora e `ROBO_MODO=simulacao` como freio.
+
+## Etapa 1 — Produto local
 
 **Objetivo:** provar que o ranking gera valor antes de criar um sistema grande.
 
