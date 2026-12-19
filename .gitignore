@@ -7,3 +7,5 @@ data/*.sqlite3
 data/.secret_key
 data/meli_token.json
 diagnostico_log.txt
+robo_log.txt
+SENHA_DO_PAINEL.txt
