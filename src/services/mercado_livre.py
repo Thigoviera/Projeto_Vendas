@@ -60,9 +60,10 @@ def extrair_item_id(link: str) -> str:
 
 
 def _cabecalhos() -> dict[str, str]:
-    if settings.MELI_ACCESS_TOKEN:
-        return {"Authorization": f"Bearer {settings.MELI_ACCESS_TOKEN}"}
-    return {}
+    from src.services.meli_auth import obter_access_token
+
+    token = obter_access_token()
+    return {"Authorization": f"Bearer {token}"} if token else {}
 
 
 def _consultar_api(caminho: str) -> dict:

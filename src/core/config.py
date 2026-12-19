@@ -72,6 +72,11 @@ class Settings:
 
     # ----- Mercado Livre -----
     MELI_ACCESS_TOKEN: str | None = os.getenv("MELI_ACCESS_TOKEN") or None
+    # OAuth com renovação automática (recomendado; o access token expira em horas)
+    MELI_CLIENT_ID: str | None = os.getenv("MELI_CLIENT_ID") or None
+    MELI_CLIENT_SECRET: str | None = os.getenv("MELI_CLIENT_SECRET") or None
+    MELI_REDIRECT_URI: str = os.getenv("MELI_REDIRECT_URI", "https://www.google.com")
+    MELI_REFRESH_TOKEN: str | None = os.getenv("MELI_REFRESH_TOKEN") or None
     # A API do ML não informa a comissão de afiliado; use a sua taxa média (%).
     MELI_COMISSAO_PADRAO: float = float(os.getenv("MELI_COMISSAO_PADRAO", "0") or 0)
     # Parâmetros de afiliado anexados ao link (ex.: "matt_tool=123&matt_word=meutag").
